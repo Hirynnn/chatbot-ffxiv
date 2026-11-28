@@ -1,0 +1,24 @@
+# Ambiente Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Segredos e configurações locais
+.env
+
+# Dados coletados, dumps e banco vetorial local (não enviar ao GitHub)
+data/raw/
+data/processed/
+storage/
+*.db
+*.sqlite3
+
+# Logs e arquivos temporários
+logs/
+*.log
+.DS_Store
+Thumbs.db

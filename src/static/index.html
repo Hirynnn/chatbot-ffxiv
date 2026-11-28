@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Y'shtola AI Helper — Assistente de Final Fantasy XIV</title>
+  <style>
+    :root {
+      --bg-page: #211c1d;
+      --bg-card: #30292c;
+      --accent-deep: #2a2025;
+      --accent-primary: #c487ad;
+      --accent-soft: #493641;
+      --accent-border: #66515d;
+      --text-main: #f7eef2;
+      --text-muted: #c4b4bd;
+      --warn-bg: #44382f;
+      --warn-border: #b98e6b;
+      --warn-text: #ffe4c5;
+      --shadow: 0 10px 32px rgba(5, 3, 4, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse at top, #44343d 0%, var(--bg-page) 58%, #191617 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 900px;
+      height: calc(100vh - 40px);
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Cabeçalho grafite com acentos lavanda inspirados no avatar */
+    .header {
+      background: linear-gradient(125deg, #211b1d 0%, #382b32 58%, #4a3444 100%);
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-frame {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f2d5e2, #a982a2);
+      box-shadow: 0 2px 9px rgba(5, 3, 5, 0.45);
+    }
+
+    .assistant-avatar {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .avatar-initial {
+      display: none;
+      color: var(--accent-deep);
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .avatar-frame.image-missing .avatar-initial { display: block; }
+
+    .avatar-frame .meteor-icon {
+      position: absolute;
+      right: -7px;
+      bottom: -4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--accent-deep);
+      box-shadow: 0 1px 4px rgba(5, 3, 5, 0.4);
+    }
+
+    .meteor-icon {
+      width: 38px;
+      height: 38px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      opacity: 0.86;
+    }
+
+    .spoiler-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .spoiler-control label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .spoiler-control select {
+      background: #382e33;
+      color: var(--text-main);
+      border: 1px solid var(--accent-border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .conversation-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 9px 14px;
+      background: #30292c;
+      border-bottom: 1px solid var(--accent-border);
+    }
+
+    .conversation-tabs {
+      display: flex;
+      flex: 1;
+      gap: 6px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .conversation-tab {
+      display: inline-flex;
+      flex: 0 0 auto;
+      max-width: 240px;
+      overflow: hidden;
+      border: 1px solid var(--accent-border);
+      border-radius: 9px;
+      background: #382e33;
+    }
+
+    .conversation-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+    }
+
+    .conversation-tab button,
+    .new-conversation {
+      border: 0;
+      color: #f5dce9;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .conversation-tab .select-conversation {
+      overflow: hidden;
+      padding: 7px 10px;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.78rem;
+    }
+
+    .conversation-tab .close-conversation {
+      flex: 0 0 auto;
+      padding: 0 8px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .conversation-tab .close-conversation:hover { color: #ffffff; }
+
+    .new-conversation {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border: 1px solid var(--accent-border);
+      border-radius: 9px;
+      background: var(--accent-primary);
+      color: #251d22;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .new-conversation:hover { background: #e0acc9; }
+
+    /* Área de mensagens */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #292326;
+    }
+
+    .msg {
+      max-width: 82%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 13px 16px;
+      border-radius: 14px;
+      line-height: 1.55;
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .bubble p + p,
+    .bubble ul,
+    .bubble ol,
+    .bubble pre,
+    .bubble h1,
+    .bubble h2,
+    .bubble h3 { margin-top: 0.7em; }
+
+    .bubble ul,
+    .bubble ol { padding-left: 1.4em; }
+
+    .bubble li + li { margin-top: 0.25em; }
+
+    .bubble h1,
+    .bubble h2,
+    .bubble h3 { line-height: 1.3; }
+
+    .bubble code {
+      padding: 0.12em 0.35em;
+      border-radius: 5px;
+      background: rgba(12, 8, 11, 0.38);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.88em;
+    }
+
+    .bubble pre {
+      overflow-x: auto;
+      padding: 10px 12px;
+      border: 1px solid var(--accent-border);
+      border-radius: 9px;
+      background: rgba(12, 8, 11, 0.38);
+      white-space: pre;
+    }
+
+    .bubble pre code { padding: 0; background: transparent; }
+
+    .bubble a { color: #f0b9d5; text-underline-offset: 2px; }
+
+    .msg.user .bubble {
+      background: var(--accent-primary);
+      color: #251d22;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot .bubble {
+      background: #3a3035;
+      color: var(--text-main);
+      border: 1px solid var(--accent-border);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 8px rgba(8, 4, 7, 0.2);
+    }
+
+    .spoiler-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-soft);
+      color: #f5dce9;
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .source-pill:hover {
+      background: #604756;
+    }
+
+    /* Sugestões iniciais */
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 22px 10px;
+      background: #292326;
+    }
+
+    .chip {
+      background: #382e33;
+      color: #ecc8dc;
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .chip:hover {
+      background: var(--accent-soft);
+    }
+
+    /* Barra de entrada */
+    .composer {
+      display: flex;
+      gap: 10px;
+      padding: 14px 20px;
+      background: #30292c;
+      border-top: 1px solid var(--accent-border);
+    }
+
+    .composer input {
+      flex: 1;
+      background: #3a3035;
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .composer input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .composer button {
+      background: var(--accent-primary);
+      color: #251d22;
+      border: none;
+      border-radius: 12px;
+      padding: 0 20px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .composer button:hover:not(:disabled) {
+      background: #e0acc9;
+    }
+
+    .composer button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-dot {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 0 22px 6px;
+      background: #292326;
+    }
+
+    @media (max-width: 560px) {
+      .conversation-bar { padding: 8px; gap: 6px; }
+      .conversation-tab { max-width: 180px; }
+      .new-conversation { padding: 7px 8px; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <div class="avatar-frame image-missing">
+          <img class="assistant-avatar" src="/static/yshtola-avatar.png" alt="Ilustração de Y'shtola" onload="this.parentElement.classList.remove('image-missing')" onerror="this.hidden=true" />
+          <span class="avatar-initial" aria-hidden="true">Y</span>
+          <div class="meteor-icon" title="FFXIV Meteor" aria-hidden="true">
+          <!-- Ícone Meteor estilizado em branco -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M18.5 3.5L9.5 12.5M19.5 7.5L13 14M15.5 4.5L10.5 9.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="8.5" cy="15.5" r="4.5" stroke="#ffffff" stroke-width="2" fill="rgba(255,255,255,0.22)"/>
+          </svg>
+          </div>
+        </div>
+        <div>
+          <h1>Y'shtola AI Helper</h1>
+          <p>Seu guia de lore, quests e universo de Eorzea</p>
+        </div>
+      </div>
+
+      <div class="spoiler-control">
+        <label for="expansion">Limite de Spoilers:</label>
+        <select id="expansion">
+          <option value="ARR">A Realm Reborn (ARR)</option>
+          <option value="HW">Heavensward (HW)</option>
+          <option value="SB">Stormblood (SB)</option>
+          <option value="SHB">Shadowbringers (SHB)</option>
+          <option value="EW">Endwalker (EW)</option>
+          <option value="DT" selected>Dawntrail (DT)</option>
+        </select>
+      </div>
+    </header>
+
+    <nav class="conversation-bar" aria-label="Conversas salvas">
+      <button id="newConversationBtn" class="new-conversation" type="button">+ Nova conversa</button>
+      <div id="conversationTabs" class="conversation-tabs" role="tablist" aria-label="Abas de conversas"></div>
+    </nav>
+
+    <main id="messages" class="messages" aria-live="polite"></main>
+
+    <div class="status-dot" id="statusBar">Verificando base local...</div>
+
+    <div class="suggestions">
+      <button class="chip" type="button" data-q="Quem é Emet-Selch e o que foi Amaurot?">Quem é Emet-Selch?</button>
+      <button class="chip" type="button" data-q="Qual é a relação entre Hydaelyn e Zodiark?">Hydaelyn e Zodiark</button>
+      <button class="chip" type="button" data-q="O que são as Phantom Weapons de Dawntrail e precisam de FATEs?">Relic Weapons de Dawntrail</button>
+    </div>
+
+    <form class="composer" id="chatForm">
+      <input id="questionInput" type="text" placeholder="Pergunte sobre lore, personagens, quests, jobs ou itens de FFXIV..." autocomplete="off" required />
+      <button id="sendBtn" type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const formEl = document.getElementById("chatForm");
+    const inputEl = document.getElementById("questionInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const expansionEl = document.getElementById("expansion");
+    const statusBar = document.getElementById("statusBar");
+    const conversationTabsEl = document.getElementById("conversationTabs");
+    const newConversationBtn = document.getElementById("newConversationBtn");
+    const CONVERSATIONS_STORAGE_KEY = "yshtola-ai-helper.conversations.v1";
+
+    function createConversationId() {
+      return globalThis.crypto?.randomUUID?.() || `conversation-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function makeConversation() {
+      return {
+        id: createConversationId(),
+        title: "Nova conversa",
+        maxExpansion: expansionEl.value,
+        messages: []
+      };
+    }
+
+    function loadConversationState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CONVERSATIONS_STORAGE_KEY) || "null");
+        const loaded = Array.isArray(saved?.conversations) ? saved.conversations : [];
+        const validConversations = loaded
+          .filter((conversation) => conversation && typeof conversation.id === "string" && Array.isArray(conversation.messages))
+          .map((conversation) => ({
+            id: conversation.id,
+            title: String(conversation.title || "Conversa").slice(0, 60),
+            maxExpansion: String(conversation.maxExpansion || "DT"),
+            messages: conversation.messages
+              .filter((message) => message && ["user", "bot"].includes(message.role) && typeof message.text === "string")
+              .map((message) => ({
+                role: message.role,
+                text: message.text,
+                spoilerWarning: typeof message.spoilerWarning === "string" ? message.spoilerWarning : null,
+                sources: Array.isArray(message.sources) ? message.sources : []
+              }))
+          }));
+        return { conversations: validConversations, activeId: saved?.activeId };
+      } catch {
+        return { conversations: [], activeId: null };
+      }
+    }
+
+    const savedConversationState = loadConversationState();
+    let conversations = savedConversationState.conversations;
+    if (!conversations.length) conversations = [makeConversation()];
+    let activeConversationId = conversations.some((conversation) => conversation.id === savedConversationState.activeId)
+      ? savedConversationState.activeId
+      : conversations[0].id;
+
+    function activeConversation() {
+      return conversations.find((conversation) => conversation.id === activeConversationId);
+    }
+
+    function saveConversationState() {
+      try {
+        localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify({
+          activeId: activeConversationId,
+          conversations
+        }));
+      } catch {
+        statusBar.textContent = "Não foi possível salvar as conversas neste navegador.";
+      }
+    }
+
+    function renderConversationTabs() {
+      conversationTabsEl.replaceChildren();
+      for (const conversation of conversations) {
+        const tab = document.createElement("div");
+        tab.className = `conversation-tab${conversation.id === activeConversationId ? " active" : ""}`;
+
+        const selectButton = document.createElement("button");
+        selectButton.className = "select-conversation";
+        selectButton.type = "button";
+        selectButton.setAttribute("role", "tab");
+        selectButton.setAttribute("aria-selected", String(conversation.id === activeConversationId));
+        selectButton.textContent = conversation.title;
+        selectButton.title = conversation.title;
+        selectButton.addEventListener("click", () => {
+          activeConversationId = conversation.id;
+          saveConversationState();
+          renderConversation();
+        });
+
+        const closeButton = document.createElement("button");
+        closeButton.className = "close-conversation";
+        closeButton.type = "button";
+        closeButton.textContent = "×";
+        closeButton.setAttribute("aria-label", `Excluir conversa: ${conversation.title}`);
+        closeButton.title = "Excluir conversa salva";
+        closeButton.addEventListener("click", () => closeConversation(conversation.id));
+
+        tab.append(selectButton, closeButton);
+        conversationTabsEl.appendChild(tab);
+      }
+    }
+
+    function renderConversation() {
+      const conversation = activeConversation();
+      if (!conversation) return;
+      messagesEl.replaceChildren();
+      if (Array.from(expansionEl.options).some((option) => option.value === conversation.maxExpansion)) {
+        expansionEl.value = conversation.maxExpansion;
+      }
+
+      if (!conversation.messages.length) {
+        appendMessage("bot", "Saudações, Warrior of Light!\nSou a Y'shtola AI Helper, sua assistente de Final Fantasy XIV. Escolha até qual expansão você já jogou para controlar spoilers e pergunte sobre lore, personagens, quests, jobs ou itens.");
+      } else {
+        for (const message of conversation.messages) {
+          appendMessage(message.role, message.text, message.spoilerWarning, message.sources);
+        }
+      }
+      renderConversationTabs();
+    }
+
+    function addConversationMessage(conversationId, message) {
+      const conversation = conversations.find((item) => item.id === conversationId);
+      if (!conversation) return;
+      conversation.messages.push(message);
+      if (message.role === "user" && conversation.title === "Nova conversa") {
+        const firstLine = message.text.split(/\r?\n/, 1)[0].trim();
+        conversation.title = firstLine.length > 30 ? `${firstLine.slice(0, 29)}…` : firstLine || "Nova conversa";
+      }
+      saveConversationState();
+      renderConversationTabs();
+    }
+
+    function startNewConversation() {
+      const conversation = makeConversation();
+      conversations.unshift(conversation);
+      activeConversationId = conversation.id;
+      saveConversationState();
+      renderConversation();
+      inputEl.focus();
+    }
+
+    function closeConversation(conversationId) {
+      const conversationIndex = conversations.findIndex((conversation) => conversation.id === conversationId);
+      if (conversationIndex < 0) return;
+      const conversation = conversations[conversationIndex];
+      if (!window.confirm(`Excluir a conversa "${conversation.title}" e seu histórico salvo neste navegador?`)) return;
+
+      const wasActive = conversationId === activeConversationId;
+      conversations = conversations.filter((item) => item.id !== conversationId);
+      if (!conversations.length) conversations = [makeConversation()];
+      if (wasActive) activeConversationId = conversations[Math.min(conversationIndex, conversations.length - 1)].id;
+      saveConversationState();
+      renderConversation();
+    }
+
+    newConversationBtn.addEventListener("click", startNewConversation);
+    expansionEl.addEventListener("change", () => {
+      const conversation = activeConversation();
+      if (conversation) {
+        conversation.maxExpansion = expansionEl.value;
+        saveConversationState();
+      }
+    });
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function renderInlineMarkdown(value) {
+      let safe = escapeHtml(value);
+      const codeTokens = [];
+      const holdCode = (html) => {
+        const token = `%%INLINE_CODE_${codeTokens.length}%%`;
+        codeTokens.push([token, html]);
+        return token;
+      };
+
+      safe = safe.replace(/`([^`\n]+)`/g, (_, code) => holdCode(`<code>${code}</code>`));
+      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/__([^_\n]+)__/g, "<strong>$1</strong>");
+      safe = safe.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+      safe = safe.replace(/(^|[^_])_([^_\n]+)_(?!_)/g, "$1<em>$2</em>");
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      for (const [token, html] of codeTokens) safe = safe.replace(token, html);
+      return safe;
+    }
+
+    function renderMarkdown(value) {
+      const lines = String(value).replace(/\r\n?/g, "\n").split("\n");
+      const blocks = [];
+      let paragraph = [];
+      let listType = null;
+      let codeLines = null;
+
+      const flushParagraph = () => {
+        if (paragraph.length) {
+          blocks.push(`<p>${paragraph.join("<br>")}</p>`);
+          paragraph = [];
+        }
+      };
+      const closeList = () => {
+        if (listType) {
+          blocks.push(`</${listType}>`);
+          listType = null;
+        }
+      };
+      const closeTextBlocks = () => {
+        flushParagraph();
+        closeList();
+      };
+
+      for (const line of lines) {
+        if (line.trim().startsWith("```")) {
+          if (codeLines === null) {
+            closeTextBlocks();
+            codeLines = [];
+          } else {
+            blocks.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+            codeLines = null;
+          }
+          continue;
+        }
+        if (codeLines !== null) {
+          codeLines.push(line);
+          continue;
+        }
+        if (!line.trim()) {
+          closeTextBlocks();
+          continue;
+        }
+
+        const heading = line.match(/^\s*(#{1,3})\s+(.+)$/);
+        if (heading) {
+          closeTextBlocks();
+          const level = heading[1].length;
+          blocks.push(`<h${level}>${renderInlineMarkdown(heading[2])}</h${level}>`);
+          continue;
+        }
+
+        const listItem = line.match(/^\s*(?:([-*])|(\d+)\.)\s+(.+)$/);
+        if (listItem) {
+          flushParagraph();
+          const nextListType = listItem[2] ? "ol" : "ul";
+          if (listType !== nextListType) {
+            closeList();
+            listType = nextListType;
+            blocks.push(`<${listType}>`);
+          }
+          blocks.push(`<li>${renderInlineMarkdown(listItem[3])}</li>`);
+          continue;
+        }
+
+        closeList();
+        paragraph.push(renderInlineMarkdown(line));
+      }
+
+      if (codeLines !== null) blocks.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+      closeTextBlocks();
+      return blocks.join("");
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        statusBar.textContent = `Base local ativa • ${data.indexed_chunks} trechos indexados no ChromaDB`;
+        if (data.default_expansion) {
+          const conversation = activeConversation();
+          if (savedConversationState.conversations.length && conversation?.maxExpansion) {
+            expansionEl.value = conversation.maxExpansion;
+          } else {
+            expansionEl.value = data.default_expansion;
+            if (conversation) conversation.maxExpansion = data.default_expansion;
+          }
+        }
+      } catch {
+        statusBar.textContent = "Conectado ao servidor local";
+      }
+    }
+
+    function appendMessage(role, text, spoilerWarning = null, sources = []) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `msg ${role}`;
+
+      if (spoilerWarning) {
+        const warn = document.createElement("div");
+        warn.className = "spoiler-banner";
+        warn.textContent = spoilerWarning;
+        wrapper.appendChild(warn);
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.innerHTML = renderMarkdown(text);
+      wrapper.appendChild(bubble);
+
+      if (sources && sources.length > 0) {
+        const srcBox = document.createElement("div");
+        srcBox.className = "sources";
+        for (const s of sources) {
+          const safeSourceUrl = typeof s.source_url === "string" && /^https?:\/\//i.test(s.source_url);
+          const el = safeSourceUrl ? document.createElement("a") : document.createElement("span");
+          el.className = "source-pill";
+          el.textContent = `[${s.source_type}] ${s.title} (${s.expansion})`;
+          if (safeSourceUrl) {
+            el.href = s.source_url;
+            el.target = "_blank";
+            el.rel = "noopener noreferrer";
+          }
+          srcBox.appendChild(el);
+        }
+        wrapper.appendChild(srcBox);
+      }
+
+      messagesEl.appendChild(wrapper);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return wrapper;
+    }
+
+    async function sendQuestion(question) {
+      const conversationId = activeConversationId;
+      const selectedExpansion = expansionEl.value;
+      const conversation = conversations.find((item) => item.id === conversationId);
+      if (!conversation) return;
+
+      conversation.maxExpansion = selectedExpansion;
+      addConversationMessage(conversationId, {
+        role: "user",
+        text: question,
+        spoilerWarning: null,
+        sources: []
+      });
+      renderConversation();
+      inputEl.value = "";
+      sendBtn.disabled = true;
+      const loadingMsg = appendMessage("bot", "Consultando base de conhecimento e formulando resposta...");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question,
+            max_expansion: selectedExpansion
+          })
+        });
+        const data = await res.json();
+        loadingMsg.remove();
+
+        if (!res.ok) {
+          addConversationMessage(conversationId, {
+            role: "bot",
+            text: `Erro: ${data.detail || "Falha ao responder."}`,
+            spoilerWarning: null,
+            sources: []
+          });
+        } else {
+          addConversationMessage(conversationId, {
+            role: "bot",
+            text: data.answer,
+            spoilerWarning: data.spoiler_warning,
+            sources: data.sources
+          });
+        }
+        if (activeConversationId === conversationId) renderConversation();
+      } catch (err) {
+        loadingMsg.remove();
+        addConversationMessage(conversationId, {
+          role: "bot",
+          text: "Erro de conexão com o servidor local.",
+          spoilerWarning: null,
+          sources: []
+        });
+        if (activeConversationId === conversationId) renderConversation();
+      } finally {
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = inputEl.value.trim();
+      if (q) sendQuestion(q);
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = btn.getAttribute("data-q");
+        if (q && !sendBtn.disabled) sendQuestion(q);
+      });
+    });
+
+    renderConversation();
+    loadHealth();
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Y'shtola AI Helper — conversas em abas</title>
+  <desc id="desc">Prévia da interface escura com avatar, limite de spoilers, abas salvas, saudação e campo de pergunta.</desc>
+  <defs>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#211b1d"/><stop offset="1" stop-color="#4a3444"/></linearGradient>
+    <clipPath id="avatarClip"><circle cx="126" cy="82" r="29"/></clipPath>
+  </defs>
+  <rect width="1200" height="860" fill="#211c1d"/>
+  <rect x="52" y="24" width="1096" height="852" rx="21" fill="#30292c" stroke="#66515d"/>
+  <path d="M73 24h1054a21 21 0 0 1 21 21v85H52V45a21 21 0 0 1 21-21Z" fill="url(#header)"/>
+  <circle cx="126" cy="82" r="32" fill="#f5dce9" stroke="#fff" stroke-width="2"/>
+  <image href="../../src/static/yshtola-avatar.png" x="97" y="53" width="58" height="58" clip-path="url(#avatarClip)" preserveAspectRatio="xMidYMid slice"/>
+  <circle cx="152" cy="106" r="12" fill="#2a2025" stroke="#d9bfd0"/>
+  <path d="m148 108 7-7m-8 9-2 3m8-8 3 1" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="171" y="76" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700">Y'shtola AI Helper</text>
+  <text x="171" y="99" fill="#eee4e9" font-family="Segoe UI,Arial,sans-serif" font-size="13">Seu guia de lore, quests e universo de Eorzea</text>
+  <rect x="720" y="49" width="390" height="52" rx="12" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".28"/>
+  <text x="740" y="80" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="14">Limite de Spoilers:</text>
+  <rect x="866" y="59" width="229" height="32" rx="7" fill="#382e33" stroke="#66515d"/>
+  <text x="883" y="80" fill="#f7eef2" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="600">Dawntrail (DT) ▾</text>
+  <rect x="53" y="130" width="1094" height="58" fill="#292326"/>
+  <rect x="70" y="143" width="140" height="34" rx="10" fill="#c487ad"/>
+  <text x="84" y="165" fill="#251d22" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">+ Nova conversa</text>
+  <rect x="220" y="143" width="285" height="34" rx="10" fill="#493641" stroke="#c487ad"/>
+  <text x="234" y="165" fill="#f5dce9" font-family="Segoe UI,Arial,sans-serif" font-size="13">Quem é Emet-Selch e o que foi...</text>
+  <text x="481" y="165" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="16">×</text>
+  <rect x="515" y="143" width="150" height="34" rx="10" fill="#382e33" stroke="#66515d"/>
+  <text x="530" y="165" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="13">Hydaelyn e Zodiark</text>
+  <text x="643" y="165" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="16">×</text>
+  <rect x="675" y="143" width="145" height="34" rx="10" fill="#493641" stroke="#c487ad"/>
+  <text x="691" y="165" fill="#f5dce9" font-family="Segoe UI,Arial,sans-serif" font-size="13">Nova conversa</text>
+  <text x="799" y="165" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="16">×</text>
+  <line x1="53" y1="188" x2="1147" y2="188" stroke="#66515d"/>
+  <rect x="80" y="218" width="810" height="102" rx="14" fill="#3a3035" stroke="#66515d"/>
+  <text x="101" y="251" fill="#f7eef2" font-family="Segoe UI,Arial,sans-serif" font-size="16">
+    <tspan x="101" dy="0">Saudações, Warrior of Light!</tspan>
+    <tspan x="101" dy="25">Sou a Y'shtola AI Helper, sua assistente de Final Fantasy XIV. Escolha até qual</tspan>
+    <tspan x="101" dy="25">expansão você já jogou para controlar spoilers e fazer sua pergunta.</tspan>
+  </text>
+  <text x="80" y="746" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="12">Base local ativa • 10.035 trechos indexados no ChromaDB</text>
+  <rect x="80" y="761" width="151" height="34" rx="17" fill="#382e33" stroke="#66515d"/>
+  <text x="95" y="783" fill="#ecc8dc" font-family="Segoe UI,Arial,sans-serif" font-size="12">Quem é Emet-Selch?</text>
+  <rect x="239" y="761" width="167" height="34" rx="17" fill="#382e33" stroke="#66515d"/>
+  <text x="254" y="783" fill="#ecc8dc" font-family="Segoe UI,Arial,sans-serif" font-size="12">Hydaelyn e Zodiark</text>
+  <rect x="414" y="761" width="218" height="34" rx="17" fill="#382e33" stroke="#66515d"/>
+  <text x="429" y="783" fill="#ecc8dc" font-family="Segoe UI,Arial,sans-serif" font-size="12">Relic Weapons de Dawntrail</text>
+  <line x1="53" y1="805" x2="1147" y2="805" stroke="#66515d"/>
+  <rect x="76" y="814" width="875" height="46" rx="12" fill="#3a3035" stroke="#66515d"/>
+  <text x="94" y="843" fill="#83727c" font-family="Segoe UI,Arial,sans-serif" font-size="14">Pergunte sobre lore, personagens, quests, jobs ou itens de FFXIV...</text>
+  <rect x="965" y="814" width="160" height="46" rx="12" fill="#c487ad"/>
+  <text x="1017" y="843" fill="#251d22" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700">Enviar</text>
+</svg>

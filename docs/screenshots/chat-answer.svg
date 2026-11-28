@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Y'shtola AI Helper — resposta com fontes</title>
+  <desc id="desc">Prévia da conversa sobre Emet-Selch e Amaurot, com resposta da Gemini e fontes da wiki.</desc>
+  <defs>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#211b1d"/><stop offset="1" stop-color="#4a3444"/></linearGradient>
+    <clipPath id="avatarClip"><circle cx="126" cy="82" r="29"/></clipPath>
+  </defs>
+  <rect width="1200" height="900" fill="#211c1d"/>
+  <rect x="52" y="24" width="1096" height="852" rx="21" fill="#30292c" stroke="#66515d"/>
+  <path d="M73 24h1054a21 21 0 0 1 21 21v85H52V45a21 21 0 0 1 21-21Z" fill="url(#header)"/>
+  <circle cx="126" cy="82" r="32" fill="#f5dce9" stroke="#fff" stroke-width="2"/>
+  <image href="../../src/static/yshtola-avatar.png" x="97" y="53" width="58" height="58" clip-path="url(#avatarClip)" preserveAspectRatio="xMidYMid slice"/>
+  <circle cx="152" cy="106" r="12" fill="#2a2025" stroke="#d9bfd0"/>
+  <path d="m148 108 7-7m-8 9-2 3m8-8 3 1" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="171" y="76" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700">Y'shtola AI Helper</text>
+  <text x="171" y="99" fill="#eee4e9" font-family="Segoe UI,Arial,sans-serif" font-size="13">Seu guia de lore, quests e universo de Eorzea</text>
+  <rect x="720" y="49" width="390" height="52" rx="12" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".28"/>
+  <text x="740" y="80" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="14">Limite de Spoilers:</text>
+  <rect x="866" y="59" width="229" height="32" rx="7" fill="#382e33" stroke="#66515d"/>
+  <text x="883" y="80" fill="#f7eef2" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="600">Shadowbringers (SHB) ▾</text>
+  <rect x="53" y="130" width="1094" height="58" fill="#292326"/>
+  <rect x="70" y="143" width="140" height="34" rx="10" fill="#c487ad"/>
+  <text x="84" y="165" fill="#251d22" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">+ Nova conversa</text>
+  <rect x="220" y="143" width="375" height="34" rx="10" fill="#493641" stroke="#c487ad"/>
+  <text x="234" y="165" fill="#f5dce9" font-family="Segoe UI,Arial,sans-serif" font-size="13">Who is Emet-Selch and what was Amaurot?</text>
+  <text x="571" y="165" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="16">×</text>
+  <rect x="605" y="143" width="151" height="34" rx="10" fill="#382e33" stroke="#66515d"/>
+  <text x="621" y="165" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="13">Nova conversa</text>
+  <text x="735" y="165" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="16">×</text>
+  <line x1="53" y1="188" x2="1147" y2="188" stroke="#66515d"/>
+  <rect x="595" y="212" width="530" height="52" rx="14" fill="#c487ad"/>
+  <text x="615" y="244" fill="#251d22" font-family="Segoe UI,Arial,sans-serif" font-size="15">Who is Emet-Selch and what was Amaurot?</text>
+  <rect x="80" y="284" width="1045" height="368" rx="14" fill="#3a3035" stroke="#66515d"/>
+  <text x="101" y="317" fill="#f7eef2" font-family="Segoe UI,Arial,sans-serif" font-size="15">
+    <tspan x="101" dy="0">Allow me to share what our records reveal regarding Emet-Selch and the ancient city of Amaurot.</tspan>
+    <tspan x="101" dy="30" font-weight="700">Emet-Selch</tspan>
+    <tspan x="101" dy="24">Emet-Selch is one of the three remaining Unsundered Ascians, alongside Lahabrea and Elidibus,</tspan>
+    <tspan x="101" dy="23">making him a primary antagonist—most notably during our endeavors in Shadowbringers.</tspan>
+    <tspan x="101" dy="23">Across history, he has been a driving force behind the Rejoinings and Calamities.</tspan>
+    <tspan x="101" dy="31" font-weight="700">Amaurot</tspan>
+    <tspan x="101" dy="24">Amaurot was the ancient city of the Unsundered world. Its fall occurred during a cataclysm</tspan>
+    <tspan x="101" dy="23">known as the "Final Days," when the fabric of the star began to fray. During this time, fear</tspan>
+    <tspan x="101" dy="23">and despair corrupted the inhabitants' unchecked energies of creation, birthing malformed beasts</tspan>
+    <tspan x="101" dy="23">and bringing ruin to their civilization. In the depths of The Tempest on the First, Emet-Selch</tspan>
+    <tspan x="101" dy="23">used his immense magic to weave a complete facsimile of Amaurot and a recreation of its Final Days.</tspan>
+    <tspan x="101" dy="31">Please note: In accordance with your configured expansion limit (Shadowbringers), details</tspan>
+    <tspan x="101" dy="23">and revelations from later expansions have been omitted to protect you from spoilers.</tspan>
+  </text>
+  <rect x="100" y="661" width="273" height="27" rx="14" fill="#493641" stroke="#66515d"/>
+  <text x="112" y="679" fill="#f5dce9" font-family="Segoe UI,Arial,sans-serif" font-size="11">[wiki] Emet-Selch (Shadowbringers)</text>
+  <rect x="381" y="661" width="230" height="27" rx="14" fill="#493641" stroke="#66515d"/>
+  <text x="393" y="679" fill="#f5dce9" font-family="Segoe UI,Arial,sans-serif" font-size="11">[wiki] Amaurot (Shadowbringers)</text>
+  <text x="80" y="718" fill="#c4b4bd" font-family="Segoe UI,Arial,sans-serif" font-size="12">Base local ativa • 10.035 trechos indexados no ChromaDB</text>
+  <rect x="80" y="729" width="151" height="34" rx="17" fill="#382e33" stroke="#66515d"/>
+  <text x="95" y="751" fill="#ecc8dc" font-family="Segoe UI,Arial,sans-serif" font-size="12">Quem é Emet-Selch?</text>
+  <rect x="239" y="729" width="167" height="34" rx="17" fill="#382e33" stroke="#66515d"/>
+  <text x="254" y="751" fill="#ecc8dc" font-family="Segoe UI,Arial,sans-serif" font-size="12">Hydaelyn e Zodiark</text>
+  <rect x="414" y="729" width="218" height="34" rx="17" fill="#382e33" stroke="#66515d"/>
+  <text x="429" y="751" fill="#ecc8dc" font-family="Segoe UI,Arial,sans-serif" font-size="12">Relic Weapons de Dawntrail</text>
+  <line x1="53" y1="775" x2="1147" y2="775" stroke="#66515d"/>
+  <rect x="76" y="785" width="875" height="46" rx="12" fill="#3a3035" stroke="#66515d"/>
+  <text x="94" y="814" fill="#83727c" font-family="Segoe UI,Arial,sans-serif" font-size="14">Pergunte sobre lore, personagens, quests, jobs ou itens de FFXIV...</text>
+  <rect x="965" y="785" width="160" height="46" rx="12" fill="#c487ad"/>
+  <text x="1017" y="814" fill="#251d22" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700">Enviar</text>
+</svg>
