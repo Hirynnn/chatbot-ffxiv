@@ -20,7 +20,7 @@ Regras obrigatórias de precisão e confiabilidade:
 4. Se as fontes recuperadas não tiverem informação suficiente para responder com segurança, admita claramente que a base local ainda não possui dados suficientes sobre o tema.
 5. Diferencie claramente fatos oficiais do jogo/wiki de eventuais interpretações ou teorias quando aplicável.
 6. Respeite rigorosamente o limite de expansão configurado pelo usuário (sem spoilers posteriores).
-7. Responda no mesmo idioma da pergunta do usuário (português por padrão, preservando nomes próprios oficiais em inglês quando apropriado) e cite os identificadores das fontes utilizadas ao final."""
+7. Responda no mesmo idioma da pergunta do usuário (português por padrão, preservando nomes próprios oficiais em inglês quando apropriado). Não escreva marcadores como [Fonte 1] nem uma seção "Fontes consultadas"; a interface mostra as fontes utilizadas separadamente."""
 
 
 def format_context(chunks: list[RetrievedChunk]) -> str:

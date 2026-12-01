@@ -154,6 +154,23 @@
       outline: none;
     }
 
+    .spoiler-control button {
+      background: #f2b8c6;
+      color: #30252a;
+      border: 1px solid #f6d4dc;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .spoiler-control button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
     .conversation-bar {
       display: flex;
       align-items: center;
@@ -470,6 +487,7 @@
           <option value="EW">Endwalker (EW)</option>
           <option value="DT" selected>Dawntrail (DT)</option>
         </select>
+        <button id="refreshDatabaseBtn" type="button" title="Reprocessar as fontes locais agora">Atualizar base</button>
       </div>
     </header>
 
@@ -500,6 +518,7 @@
     const inputEl = document.getElementById("questionInput");
     const sendBtn = document.getElementById("sendBtn");
     const expansionEl = document.getElementById("expansion");
+    const refreshDatabaseBtn = document.getElementById("refreshDatabaseBtn");
     const statusBar = document.getElementById("statusBar");
     const conversationTabsEl = document.getElementById("conversationTabs");
     const newConversationBtn = document.getElementById("newConversationBtn");
@@ -766,7 +785,11 @@
       try {
         const res = await fetch("/api/health");
         const data = await res.json();
-        statusBar.textContent = `Base local ativa • ${data.indexed_chunks} trechos indexados no ChromaDB`;
+        const refresh = data.knowledge_refresh;
+        statusBar.textContent = refresh?.state === "error"
+          ? refresh.message
+          : `Base local ativa • ${data.indexed_chunks} trechos indexados no ChromaDB`;
+        if (data.knowledge_refresh?.state === "running") pollRefreshStatus();
         if (data.default_expansion) {
           const conversation = activeConversation();
           if (savedConversationState.conversations.length && conversation?.maxExpansion) {
@@ -781,6 +804,44 @@
       }
     }
 
+    async function pollRefreshStatus() {
+      refreshDatabaseBtn.disabled = true;
+      refreshDatabaseBtn.textContent = "Atualizando...";
+      const poll = async () => {
+        try {
+          const res = await fetch("/api/refresh/status");
+          const data = await res.json();
+          if (data.state === "running") {
+            statusBar.textContent = data.message || "Atualizando a base local...";
+            window.setTimeout(poll, 2000);
+            return;
+          }
+          statusBar.textContent = data.message || `Base local ativa • ${data.last_success || "sem atualização"}`;
+          refreshDatabaseBtn.disabled = false;
+          refreshDatabaseBtn.textContent = "Atualizar base";
+          if (data.state === "success") loadHealth();
+        } catch {
+          refreshDatabaseBtn.disabled = false;
+          refreshDatabaseBtn.textContent = "Atualizar base";
+        }
+      };
+      poll();
+    }
+
+    refreshDatabaseBtn.addEventListener("click", async () => {
+      refreshDatabaseBtn.disabled = true;
+      refreshDatabaseBtn.textContent = "Iniciando...";
+      try {
+        const res = await fetch("/api/refresh", { method: "POST" });
+        if (!res.ok) throw new Error("Não foi possível iniciar a atualização.");
+        pollRefreshStatus();
+      } catch (err) {
+        statusBar.textContent = err.message;
+        refreshDatabaseBtn.disabled = false;
+        refreshDatabaseBtn.textContent = "Atualizar base";
+      }
+    });
+
     function appendMessage(role, text, spoilerWarning = null, sources = []) {
       const wrapper = document.createElement("div");
       wrapper.className = `msg ${role}`;
@@ -794,7 +855,7 @@
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
-      bubble.innerHTML = renderMarkdown(text);
+      bubble.innerHTML = renderMarkdown(cleanAnswerText(text));
       wrapper.appendChild(bubble);
 
       if (sources && sources.length > 0) {
@@ -818,6 +879,15 @@
       messagesEl.appendChild(wrapper);
       messagesEl.scrollTop = messagesEl.scrollHeight;
       return wrapper;
+    }
+
+    function cleanAnswerText(value) {
+      return String(value || "")
+        .replace(/\s*(?:\[(?:fonte|source)\s*\d+\]\s*)?(?:fontes?\s+consultadas|sources?\s+consulted)\s*:\s*(?:\[(?:fonte|source)\s*\d+\]\s*,?\s*)+\.?\s*$/i, "")
+        .replace(/\[(?:fonte|source)\s*\d+\]/gi, "")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
     }
 
     async function sendQuestion(question) {

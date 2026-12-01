@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import uvicorn
+from fastapi import BackgroundTasks
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,14 +21,17 @@ from src.chatbot.gemini import GeminiConfigError
 from src.chatbot.rag import FFXIVRAG
 from src.config import get_settings
 from src.models import Expansion
+from src.knowledge_refresh import knowledge_refresh
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Pré-carrega o ChromaDB e o modelo de embeddings ao iniciar o servidor."""
+    """Atualiza a base se necessário e pré-carrega o modelo de embeddings."""
     rag = get_rag()
+    if knowledge_refresh.is_due():
+        knowledge_refresh.refresh(rag.vector_store)
     _ = rag.vector_store.embedder
     yield
 
@@ -84,7 +88,24 @@ def health() -> dict[str, object]:
         "status": "ok",
         "indexed_chunks": rag.vector_store.count(),
         "default_expansion": settings.default_max_expansion.value,
+        "knowledge_refresh": knowledge_refresh.status(),
     }
+
+
+@app.post("/api/refresh", status_code=202)
+def refresh_knowledge(background_tasks: BackgroundTasks) -> dict[str, object]:
+    """Agenda uma reindexação manual das fontes locais."""
+    rag = get_rag()
+    if knowledge_refresh.status()["state"] == "running":
+        return knowledge_refresh.status()
+    background_tasks.add_task(knowledge_refresh.refresh, rag.vector_store, force=True)
+    return {"state": "running", "message": "Atualização da base iniciada."}
+
+
+@app.get("/api/refresh/status")
+def refresh_status() -> dict[str, object]:
+    """Retorna o estado da reindexação local."""
+    return knowledge_refresh.status()
 
 
 @app.post("/api/chat", response_model=ChatResponse)

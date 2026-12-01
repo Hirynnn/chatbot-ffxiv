@@ -64,7 +64,7 @@ A página oferece um seletor de progresso. O limite é enviado junto com cada pe
 | `EW` | Endwalker |
 | `DT` | Dawntrail |
 
-Documentos com uma classificação posterior ao limite não entram na recuperação principal. A aplicação também faz uma busca separada para detectar possíveis resultados posteriores e pode exibir um aviso sem revelar o conteúdo encontrado.
+Documentos com uma classificação posterior ao limite não entram na recuperação principal. Se a pergunta mencionar um nome próprio que corresponda a um título da base, a aplicação também procura esse título em expansões posteriores e pode exibir um aviso sem revelar o conteúdo encontrado.
 
 **A proteção depende dos metadados de expansão.** Artigos da wiki usam categorias quando disponíveis; registros sem classificação adequada podem receber a expansão padrão do processador. Quests da XIVAPI incluem expansão, mas NPCs, itens, ações e jobs são catalogados de forma simplificada e podem receber classificação genérica. Portanto, o filtro reduz spoilers, mas não é uma garantia perfeita para toda a base.
 
@@ -73,7 +73,7 @@ Documentos com uma classificação posterior ao limite não entram na recuperaç
 - **Python** — aplicação e coletores.
 - **FastAPI e Uvicorn** — API local e servidor web.
 - **Google Gemini (`google-genai`)** — geração de respostas online.
-- **Sentence Transformers (`BAAI/bge-small-en-v1.5`)** — embeddings calculados localmente.
+- **Sentence Transformers (`intfloat/multilingual-e5-small`)** — embeddings multilíngues calculados localmente.
 - **ChromaDB** — armazenamento vetorial persistente e busca semântica.
 - **Pydantic Settings** — configuração pelo arquivo `.env`.
 - **HTTPX e Tenacity** — chamadas HTTP e tentativas com espera para os coletores.
@@ -150,7 +150,8 @@ Edite `.env` e preencha a chave sem aspas:
 ```dotenv
 GEMINI_API_KEY=sua_chave_do_google_ai_studio
 GEMINI_MODEL=gemini-3.8-flash
-EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
+EMBEDDING_MODEL=intfloat/multilingual-e5-small
+RETRIEVAL_MAX_DISTANCE=0.16
 CHROMA_DB_PATH=storage/chroma_db
 DEFAULT_MAX_EXPANSION=DT
 ```
@@ -163,7 +164,7 @@ Não publique nem envie a chave Gemini. O arquivo `.env` está no `.gitignore`.
 CHROMA_DB_PATH=C:/Users/SEU_USUARIO/AppData/Local/FFXIV-AI/chroma_db
 ```
 
-Substitua `SEU_USUARIO` pelo nome da conta do Windows. O `DEFAULT_MAX_EXPANSION` aceita `ARR`, `HW`, `SB`, `SHB`, `EW` ou `DT`.
+Substitua `SEU_USUARIO` pelo nome da conta do Windows. O `DEFAULT_MAX_EXPANSION` aceita `ARR`, `HW`, `SB`, `SHB`, `EW` ou `DT`. O [modelo multilíngue E5](https://huggingface.co/intfloat/multilingual-e5-small) ajuda a aproximar perguntas em português de documentos da wiki em inglês. `RETRIEVAL_MAX_DISTANCE` define a distância cosseno máxima dos resultados semânticos; resultados acima do limite não são enviados ao Gemini. Perguntas que citam um nome presente como título na base também usam uma busca exata por esse título.
 
 ## Montar ou atualizar a base local
 
@@ -229,6 +230,8 @@ python -m src.processing.text_processor
 ```
 
 O processador limpa os conteúdos, gera documentos normalizados, divide textos longos em trechos de aproximadamente 900 caracteres com sobreposição de 150 e faz *upsert* no ChromaDB. A indexação pode demorar, especialmente em CPU. O modelo de embeddings é carregado localmente e permanece em cache após o primeiro download.
+
+Ao iniciar o servidor web, a aplicação processa e indexa automaticamente os arquivos que já existem em `data/raw/` na primeira execução e novamente quando a última atualização tiver 90 dias ou mais. A coleção vetorial é reconstruída quando a atualização vence, o que também remove documentos antigos que deixaram de existir nas fontes locais. A data, o modelo de embeddings e a versão do índice ficam registrados em `data/processed/refresh_state.json`. Use o botão **Atualizar base** na interface para forçar uma nova reindexação quando sentir falta de informações. Essa ação reprocessa os arquivos locais; ela não baixa novas fontes da internet. Para coletar dados novos, execute os coletores XIVAPI e Wiki descritos acima e depois atualize a base.
 
 ## Executar a aplicação
 
@@ -334,9 +337,9 @@ Erros comuns: `400` para código de expansão inválido, `500` para configuraç�
 
 ## Como a recuperação e as fontes funcionam
 
-Cada documento indexado mantém título, tipo de fonte, identificador, URL quando disponível, idioma, categoria e metadados de expansão. O ChromaDB usa distância de cosseno para recuperar os cinco trechos mais próximos da pergunta. O filtro de expansão é aplicado na consulta vetorial, antes da chamada ao Gemini.
+Cada documento indexado mantém título, tipo de fonte, identificador, URL quando disponível, idioma, categoria e metadados de expansão. O ChromaDB usa distância de cosseno para recuperar até cinco trechos. Quando a pergunta contém nomes próprios que correspondem exatamente a títulos indexados, esses artigos têm prioridade sobre resultados semânticos aproximados. O filtro de expansão é aplicado antes da chamada ao Gemini. Resultados semânticos que ultrapassam `RETRIEVAL_MAX_DISTANCE` são descartados; se nenhum trecho for relevante, o Gemini não é chamado.
 
-As fontes são exibidas com rótulo de origem (`xivapi`, `wiki` ou `dialogue`), título e expansão; quando o documento tem URL, o link fica clicável na página. A resposta é gerada em português quando a pergunta está em português, embora grande parte das fontes esteja em inglês.
+As fontes são exibidas em cartões com rótulo de origem (`xivapi`, `wiki` ou `dialogue`), título e expansão; quando o documento tem URL, o link fica clicável na página. Os cartões são a lista de fontes da resposta, então a assistente não deve repetir marcadores como `[Fonte 1]` nem uma seção “Fontes consultadas” no texto. A resposta é gerada em português quando a pergunta está em português, embora grande parte das fontes esteja em inglês.
 
 ## Limitações e uso responsável
 

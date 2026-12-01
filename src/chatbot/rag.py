@@ -69,6 +69,10 @@ class FFXIVRAG:
             top_k=self.top_k,
             category=category,
         )
+        chunks = [
+            chunk for chunk in chunks
+            if chunk.distance <= settings.retrieval_max_distance
+        ]
         blocked_exps = self.vector_store.check_for_blocked_spoilers(
             query=question,
             max_expansion=limit_exp,
@@ -95,9 +99,9 @@ class FFXIVRAG:
                 )
             return RAGResponse(
                 answer=(
-                    "Não encontrei informações suficientes na base de conhecimento local para "
-                    "responder a essa pergunta com segurança. Tente executar os coletores e "
-                    "indexar os dados antes de perguntar."
+                    "Não encontrei fontes suficientemente relacionadas na base de conhecimento "
+                    "local para responder com segurança. Você pode atualizar a base e tentar "
+                    "novamente."
                 ),
                 max_expansion=limit_exp,
                 has_context=False,

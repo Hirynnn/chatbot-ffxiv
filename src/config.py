@@ -22,7 +22,8 @@ class Settings(BaseSettings):
 
     gemini_api_key: str = Field(default="")
     gemini_model: str = Field(default="gemini-3.8-flash")
-    embedding_model: str = Field(default="BAAI/bge-small-en-v1.5")
+    embedding_model: str = Field(default="intfloat/multilingual-e5-small")
+    retrieval_max_distance: float = Field(default=0.16, ge=0.0, le=2.0)
     chroma_db_path: Path = Field(default=PROJECT_ROOT / "storage" / "chroma_db")
     default_max_expansion: Expansion = Field(default=Expansion.DT)
 
